@@ -1,0 +1,425 @@
+import UIKit
+import Foundation
+
+// MARK: - Модели данных
+struct WeatherData {
+    let temperature: Int
+    let condition: String
+    let icon: String
+    let city: String
+}
+
+struct TarotCard {
+    let name: String
+    let meaning: String
+    let description: String
+    let isReversed: Bool
+}
+
+// MARK: - Главный ViewController
+class MainViewController: UIViewController {
+    
+    // MARK: - UI Elements
+    private let scrollView = UIScrollView()
+    private let contentView = UIView()
+    
+    private let headerLabel = UILabel()
+    private let weatherContainerView = UIView()
+    private let quoteContainerView = UIView()
+    private let calendarContainerView = UIView()
+    private let tarotContainerView = UIView()
+    
+    // Weather elements
+    private let weatherIconLabel = UILabel()
+    private let temperatureLabel = UILabel()
+    private let weatherConditionLabel = UILabel()
+    private let cityLabel = UILabel()
+    
+    // Quote elements
+    private let quoteLabel = UILabel()
+    private let authorLabel = UILabel()
+    
+    // Calendar elements
+    private let calendarView = UIView()
+    private let dateLabel = UILabel()
+    private let monthYearLabel = UILabel()
+    
+    // Tarot elements
+    private let tarotCardView = UIView()
+    private let cardNameLabel = UILabel()
+    private let cardMeaningLabel = UILabel()
+    private let cardDescriptionLabel = UILabel()
+    private let drawCardButton = UIButton(type: .system)
+    
+    // MARK: - Data
+    private let motivationalQuotes = [
+        ("Единственный способ сделать великую работу — это полюбить то, что ты делаешь.", "Стив Джобс"),
+        ("Жизнь — это то, что происходит с вами, пока вы строите другие планы.", "Джон Леннон"),
+        ("Будущее принадлежит тем, кто верит в красоту своих мечтаний.", "Элеонора Рузвельт"),
+        ("Не бойтесь отказаться от хорошего ради великого.", "Джон Рокфеллер"),
+        ("Успех — это способность идти от неудачи к неудаче, не теряя энтузиазма.", "Уинстон Черчилль"),
+        ("Время — самый ценный ресурс, который у нас есть.", "Стив Джобс"),
+        ("Изменения — это закон жизни.", "Джон Кеннеди"),
+        ("Лучший способ предсказать будущее — это создать его.", "Питер Друкер")
+    ]
+    
+    private let tarotCards: [TarotCard] = [
+        TarotCard(name: "Дурак", meaning: "Новые начинания", description: "Время для новых приключений и свежих возможностей."),
+        TarotCard(name: "Маг", meaning: "Проявление", description: "У вас есть все необходимые инструменты для достижения целей."),
+        TarotCard(name: "Верховная Жрица", meaning: "Интуиция", description: "Доверьтесь своей внутренней мудрости."),
+        TarotCard(name: "Императрица", meaning: "Плодородие", description: "Время творчества и изобилия."),
+        TarotCard(name: "Император", meaning: "Авторитет", description: "Проявите лидерство и возьмите контроль."),
+        TarotCard(name: "Иерофант", meaning: "Традиции", description: "Следуйте проверенным путям и учитесь у наставников."),
+        TarotCard(name: "Влюбленные", meaning: "Выбор", description: "Важное решение касательно отношений или ценностей."),
+        TarotCard(name: "Колесница", meaning: "Победа", description: "Преодолейте препятствия силой воли."),
+        TarotCard(name: "Сила", meaning: "Внутренняя сила", description: "Мягкость и терпение победят грубую силу."),
+        TarotCard(name: "Отшельник", meaning: "Поиск истины", description: "Время для самоанализа и внутреннего поиска."),
+        TarotCard(name: "Колесо Фортуны", meaning: "Судьба", description: "Изменения неизбежны, примите поворот колеса."),
+        TarotCard(name: "Справедливость", meaning: "Баланс", description: "Каждое действие имеет последствия."),
+        TarotCard(name: "Повешенный", meaning: "Жертва", description: "Иногда нужно отпустить, чтобы двигаться вперед."),
+        TarotCard(name: "Смерть", meaning: "Трансформация", description: "Конец одного этапа и начало нового."),
+        TarotCard(name: "Умеренность", meaning: "Баланс", description: "Найдите золотую середину во всем."),
+        TarotCard(name: "Дьявол", meaning: "Искушение", description: "Остерегайтесь материальных привязанностей."),
+        TarotCard(name: "Башня", meaning: "Внезапные изменения", description: "Разрушение старого для построения нового."),
+        TarotCard(name: "Звезда", meaning: "Надежда", description: "После бури всегда приходит спокойствие."),
+        TarotCard(name: "Луна", meaning: "Иллюзии", description: "Не все то, чем кажется."),
+        TarotCard(name: "Солнце", meaning: "Радость", description: "Время счастья и успеха."),
+        TarotCard(name: "Суд", meaning: "Возрождение", description: "Время для новой жизни и прощения."),
+        TarotCard(name: "Мир", meaning: "Завершение", description: "Достижение цели и гармония.")
+    ]
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        setupUI()
+        loadData()
+    }
+    
+    // MARK: - UI Setup
+    private func setupUI() {
+        view.backgroundColor = UIColor.systemBackground
+        
+        setupScrollView()
+        setupHeader()
+        setupWeatherSection()
+        setupQuoteSection()
+        setupCalendarSection()
+        setupTarotSection()
+        setupConstraints()
+    }
+    
+    private func setupScrollView() {
+        view.addSubview(scrollView)
+        scrollView.addSubview(contentView)
+        
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        contentView.translatesAutoresizingMaskIntoConstraints = false
+    }
+    
+    private func setupHeader() {
+        headerLabel.text = "Ежедневник 🌟"
+        headerLabel.font = UIFont.boldSystemFont(ofSize: 28)
+        headerLabel.textAlignment = .center
+        headerLabel.textColor = UIColor.systemBlue
+        
+        contentView.addSubview(headerLabel)
+        headerLabel.translatesAutoresizingMaskIntoConstraints = false
+    }
+    
+    private func setupWeatherSection() {
+        weatherContainerView.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.1)
+        weatherContainerView.layer.cornerRadius = 12
+        weatherContainerView.layer.masksToBounds = true
+        
+        // Weather icon
+        weatherIconLabel.font = UIFont.systemFont(ofSize: 40)
+        weatherIconLabel.textAlignment = .center
+        
+        // Temperature
+        temperatureLabel.font = UIFont.boldSystemFont(ofSize: 36)
+        temperatureLabel.textAlignment = .center
+        temperatureLabel.textColor = UIColor.systemBlue
+        
+        // Condition
+        weatherConditionLabel.font = UIFont.systemFont(ofSize: 16)
+        weatherConditionLabel.textAlignment = .center
+        weatherConditionLabel.textColor = UIColor.secondaryLabel
+        
+        // City
+        cityLabel.font = UIFont.systemFont(ofSize: 14)
+        cityLabel.textAlignment = .center
+        cityLabel.textColor = UIColor.tertiaryLabel
+        
+        [weatherIconLabel, temperatureLabel, weatherConditionLabel, cityLabel].forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            weatherContainerView.addSubview($0)
+        }
+        
+        contentView.addSubview(weatherContainerView)
+        weatherContainerView.translatesAutoresizingMaskIntoConstraints = false
+    }
+    
+    private func setupQuoteSection() {
+        quoteContainerView.backgroundColor = UIColor.systemGreen.withAlphaComponent(0.1)
+        quoteContainerView.layer.cornerRadius = 12
+        quoteContainerView.layer.masksToBounds = true
+        
+        quoteLabel.font = UIFont.italicSystemFont(ofSize: 16)
+        quoteLabel.numberOfLines = 0
+        quoteLabel.textAlignment = .center
+        quoteLabel.textColor = UIColor.label
+        
+        authorLabel.font = UIFont.boldSystemFont(ofSize: 14)
+        authorLabel.textAlignment = .center
+        authorLabel.textColor = UIColor.systemGreen
+        
+        [quoteLabel, authorLabel].forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            quoteContainerView.addSubview($0)
+        }
+        
+        contentView.addSubview(quoteContainerView)
+        quoteContainerView.translatesAutoresizingMaskIntoConstraints = false
+    }
+    
+    private func setupCalendarSection() {
+        calendarContainerView.backgroundColor = UIColor.systemOrange.withAlphaComponent(0.1)
+        calendarContainerView.layer.cornerRadius = 12
+        calendarContainerView.layer.masksToBounds = true
+        
+        dateLabel.font = UIFont.boldSystemFont(ofSize: 48)
+        dateLabel.textAlignment = .center
+        dateLabel.textColor = UIColor.systemOrange
+        
+        monthYearLabel.font = UIFont.systemFont(ofSize: 18)
+        monthYearLabel.textAlignment = .center
+        monthYearLabel.textColor = UIColor.secondaryLabel
+        
+        [dateLabel, monthYearLabel].forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            calendarContainerView.addSubview($0)
+        }
+        
+        contentView.addSubview(calendarContainerView)
+        calendarContainerView.translatesAutoresizingMaskIntoConstraints = false
+    }
+    
+    private func setupTarotSection() {
+        tarotContainerView.backgroundColor = UIColor.systemPurple.withAlphaComponent(0.1)
+        tarotContainerView.layer.cornerRadius = 12
+        tarotContainerView.layer.masksToBounds = true
+        
+        cardNameLabel.font = UIFont.boldSystemFont(ofSize: 20)
+        cardNameLabel.textAlignment = .center
+        cardNameLabel.textColor = UIColor.systemPurple
+        
+        cardMeaningLabel.font = UIFont.semiboldSystemFont(ofSize: 16)
+        cardMeaningLabel.textAlignment = .center
+        cardMeaningLabel.textColor = UIColor.secondaryLabel
+        
+        cardDescriptionLabel.font = UIFont.systemFont(ofSize: 14)
+        cardDescriptionLabel.numberOfLines = 0
+        cardDescriptionLabel.textAlignment = .center
+        cardDescriptionLabel.textColor = UIColor.label
+        
+        drawCardButton.setTitle("🔮 Вытянуть карту", for: .normal)
+        drawCardButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16)
+        drawCardButton.backgroundColor = UIColor.systemPurple
+        drawCardButton.setTitleColor(.white, for: .normal)
+        drawCardButton.layer.cornerRadius = 8
+        drawCardButton.addTarget(self, action: #selector(drawTarotCard), for: .touchUpInside)
+        
+        [cardNameLabel, cardMeaningLabel, cardDescriptionLabel, drawCardButton].forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            tarotContainerView.addSubview($0)
+        }
+        
+        contentView.addSubview(tarotContainerView)
+        tarotContainerView.translatesAutoresizingMaskIntoConstraints = false
+    }
+    
+    private func setupConstraints() {
+        NSLayoutConstraint.activate([
+            // ScrollView
+            scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            
+            // ContentView
+            contentView.topAnchor.constraint(equalTo: scrollView.topAnchor),
+            contentView.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
+            contentView.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
+            contentView.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
+            contentView.widthAnchor.constraint(equalTo: scrollView.widthAnchor),
+            
+            // Header
+            headerLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 20),
+            headerLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            headerLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            
+            // Weather Container
+            weatherContainerView.topAnchor.constraint(equalTo: headerLabel.bottomAnchor, constant: 20),
+            weatherContainerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            weatherContainerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            weatherContainerView.heightAnchor.constraint(equalToConstant: 150),
+            
+            // Weather elements
+            weatherIconLabel.topAnchor.constraint(equalTo: weatherContainerView.topAnchor, constant: 15),
+            weatherIconLabel.centerXAnchor.constraint(equalTo: weatherContainerView.centerXAnchor),
+            
+            temperatureLabel.topAnchor.constraint(equalTo: weatherIconLabel.bottomAnchor, constant: 5),
+            temperatureLabel.centerXAnchor.constraint(equalTo: weatherContainerView.centerXAnchor),
+            
+            weatherConditionLabel.topAnchor.constraint(equalTo: temperatureLabel.bottomAnchor, constant: 5),
+            weatherConditionLabel.centerXAnchor.constraint(equalTo: weatherContainerView.centerXAnchor),
+            
+            cityLabel.topAnchor.constraint(equalTo: weatherConditionLabel.bottomAnchor, constant: 5),
+            cityLabel.centerXAnchor.constraint(equalTo: weatherContainerView.centerXAnchor),
+            
+            // Quote Container
+            quoteContainerView.topAnchor.constraint(equalTo: weatherContainerView.bottomAnchor, constant: 20),
+            quoteContainerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            quoteContainerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            
+            quoteLabel.topAnchor.constraint(equalTo: quoteContainerView.topAnchor, constant: 20),
+            quoteLabel.leadingAnchor.constraint(equalTo: quoteContainerView.leadingAnchor, constant: 20),
+            quoteLabel.trailingAnchor.constraint(equalTo: quoteContainerView.trailingAnchor, constant: -20),
+            
+            authorLabel.topAnchor.constraint(equalTo: quoteLabel.bottomAnchor, constant: 10),
+            authorLabel.leadingAnchor.constraint(equalTo: quoteContainerView.leadingAnchor, constant: 20),
+            authorLabel.trailingAnchor.constraint(equalTo: quoteContainerView.trailingAnchor, constant: -20),
+            authorLabel.bottomAnchor.constraint(equalTo: quoteContainerView.bottomAnchor, constant: -20),
+            
+            // Calendar Container
+            calendarContainerView.topAnchor.constraint(equalTo: quoteContainerView.bottomAnchor, constant: 20),
+            calendarContainerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            calendarContainerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            calendarContainerView.heightAnchor.constraint(equalToConstant: 120),
+            
+            dateLabel.centerXAnchor.constraint(equalTo: calendarContainerView.centerXAnchor),
+            dateLabel.centerYAnchor.constraint(equalTo: calendarContainerView.centerYAnchor, constant: -10),
+            
+            monthYearLabel.centerXAnchor.constraint(equalTo: calendarContainerView.centerXAnchor),
+            monthYearLabel.topAnchor.constraint(equalTo: dateLabel.bottomAnchor, constant: 5),
+            
+            // Tarot Container
+            tarotContainerView.topAnchor.constraint(equalTo: calendarContainerView.bottomAnchor, constant: 20),
+            tarotContainerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            tarotContainerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            tarotContainerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -20),
+            
+            cardNameLabel.topAnchor.constraint(equalTo: tarotContainerView.topAnchor, constant: 20),
+            cardNameLabel.leadingAnchor.constraint(equalTo: tarotContainerView.leadingAnchor, constant: 20),
+            cardNameLabel.trailingAnchor.constraint(equalTo: tarotContainerView.trailingAnchor, constant: -20),
+            
+            cardMeaningLabel.topAnchor.constraint(equalTo: cardNameLabel.bottomAnchor, constant: 10),
+            cardMeaningLabel.leadingAnchor.constraint(equalTo: tarotContainerView.leadingAnchor, constant: 20),
+            cardMeaningLabel.trailingAnchor.constraint(equalTo: tarotContainerView.trailingAnchor, constant: -20),
+            
+            cardDescriptionLabel.topAnchor.constraint(equalTo: cardMeaningLabel.bottomAnchor, constant: 10),
+            cardDescriptionLabel.leadingAnchor.constraint(equalTo: tarotContainerView.leadingAnchor, constant: 20),
+            cardDescriptionLabel.trailingAnchor.constraint(equalTo: tarotContainerView.trailingAnchor, constant: -20),
+            
+            drawCardButton.topAnchor.constraint(equalTo: cardDescriptionLabel.bottomAnchor, constant: 20),
+            drawCardButton.centerXAnchor.constraint(equalTo: tarotContainerView.centerXAnchor),
+            drawCardButton.widthAnchor.constraint(equalToConstant: 150),
+            drawCardButton.heightAnchor.constraint(equalToConstant: 40),
+            drawCardButton.bottomAnchor.constraint(equalTo: tarotContainerView.bottomAnchor, constant: -20)
+        ])
+    }
+    
+    // MARK: - Data Loading
+    private func loadData() {
+        loadWeatherData()
+        loadQuoteOfTheDay()
+        loadCalendarData()
+        drawTarotCard()
+    }
+    
+    private func loadWeatherData() {
+        // Симуляция данных о погоде
+        let weatherConditions = [
+            ("☀️", "Солнечно", 22),
+            ("⛅️", "Облачно", 18),
+            ("🌧", "Дождь", 15),
+            ("❄️", "Снег", -3),
+            ("🌤", "Переменная облачность", 20)
+        ]
+        
+        let randomWeather = weatherConditions.randomElement()!
+        
+        weatherIconLabel.text = randomWeather.0
+        weatherConditionLabel.text = randomWeather.1
+        temperatureLabel.text = "\(randomWeather.2)°"
+        cityLabel.text = "Москва"
+    }
+    
+    private func loadQuoteOfTheDay() {
+        let randomQuote = motivationalQuotes.randomElement()!
+        quoteLabel.text = "\"\(randomQuote.0)\""
+        authorLabel.text = "— \(randomQuote.1)"
+    }
+    
+    private func loadCalendarData() {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ru_RU")
+        
+        let today = Date()
+        
+        let dayFormatter = DateFormatter()
+        dayFormatter.dateFormat = "dd"
+        dateLabel.text = dayFormatter.string(from: today)
+        
+        let monthYearFormatter = DateFormatter()
+        monthYearFormatter.dateFormat = "LLLL yyyy"
+        monthYearFormatter.locale = Locale(identifier: "ru_RU")
+        monthYearLabel.text = monthYearFormatter.string(from: today).capitalized
+    }
+    
+    @objc private func drawTarotCard() {
+        let randomCard = tarotCards.randomElement()!
+        let isReversed = Bool.random()
+        
+        cardNameLabel.text = randomCard.name + (isReversed ? " (перевернутая)" : "")
+        cardMeaningLabel.text = randomCard.meaning
+        cardDescriptionLabel.text = randomCard.description
+        
+        // Анимация появления карты
+        UIView.animate(withDuration: 0.3, animations: {
+            self.cardNameLabel.alpha = 0
+            self.cardMeaningLabel.alpha = 0
+            self.cardDescriptionLabel.alpha = 0
+        }) { _ in
+            UIView.animate(withDuration: 0.3) {
+                self.cardNameLabel.alpha = 1
+                self.cardMeaningLabel.alpha = 1
+                self.cardDescriptionLabel.alpha = 1
+            }
+        }
+    }
+}
+
+// MARK: - SceneDelegate
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        guard let windowScene = (scene as? UIWindowScene) else { return }
+        
+        window = UIWindow(windowScene: windowScene)
+        window?.rootViewController = MainViewController()
+        window?.makeKeyAndVisible()
+    }
+}
+
+// MARK: - AppDelegate
+@main
+class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        return true
+    }
+
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+    }
+}
